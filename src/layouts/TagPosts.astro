@@ -7,7 +7,7 @@ import Footer from "@components/Footer.astro";
 import Card from "@components/Card";
 import Pagination from "@components/Pagination.astro";
 import { SITE } from "@config";
-import { toFlairPath } from "@flair/config";
+import { toFlairPath, type FlairBasePath } from "@flair/config";
 
 export interface Props {
   currentPage: number;
@@ -15,7 +15,7 @@ export interface Props {
   paginatedPosts: PostEntry[];
   tag: string;
   tagName: string;
-  basePath?: "/" | "/me";
+  basePath?: FlairBasePath;
 }
 
 const { currentPage, totalPages, paginatedPosts, tag, tagName, basePath = "/" } = Astro.props;

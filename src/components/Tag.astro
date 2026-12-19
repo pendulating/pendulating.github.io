@@ -1,12 +1,14 @@
 ---
+import type { FlairBasePath } from "@flair/config";
+
 export interface Props {
   tag: string;
   size?: "sm" | "lg";
-  basePath?: "/" | "/me";
+  basePath?: FlairBasePath;
 }
 
 const { tag, size = "sm", basePath = "/" } = Astro.props;
-const basePrefix = basePath === "/me" ? "/me" : "";
+const basePrefix = basePath === "/" ? "" : basePath;
 ---
 
 <li

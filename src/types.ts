@@ -14,8 +14,11 @@ export type Site = {
   dynamicOgImage?: boolean;
 };
 
+/** Socials with no icon; they only appear where Socials renders as text. */
+export type TextOnlySocialName = "Arena" | "SoundCloud";
+
 export type SocialObjects = {
-  name: keyof typeof socialIcons;
+  name: keyof typeof socialIcons | TextOnlySocialName;
   href: string;
   active: boolean;
   linkTitle: string;

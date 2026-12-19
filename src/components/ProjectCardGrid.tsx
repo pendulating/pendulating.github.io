@@ -1,10 +1,10 @@
-import type { CollectionEntry } from "astro:content";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import ProjectCard from "./ProjectCard";
 import { ProjectCardGridContext } from "./ProjectCardGridContext";
+import type { ProjectEntry } from "../types/content";
 
 export interface ProjectCardGridProps {
-  projects: CollectionEntry<"projects">[];
+  projects: ProjectEntry[];
   className?: string;
   /** Delay in ms before collapsing when cursor leaves the grid. Default 220. */
   collapseDelay?: number;

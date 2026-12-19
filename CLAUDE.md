@@ -27,18 +27,32 @@ Deployment is automatic: any push to `main` triggers `.github/workflows/deploy.y
 
 ## Architecture
 
-### The "flair" dual-persona system
+### The "flair" multi-persona system
 
-The site presents two parallel personas sharing one codebase:
+The site presents three parallel personas sharing one codebase:
 
 - **academic** — root path `/`
 - **me** — path `/me` (personal/music side)
+- **longitudeLane** — path `/longitude-lane` (the design studio)
 
 `src/flair/config.ts` (`FLAIRS`) maps each flair to its own set of content collections:
-`blog`/`meBlog`, `projects`/`meProjects`, `albums`/`meAlbums`, `snips`/`meSnips`,
-`playlists`/`mePlaylists`. Pages under `src/pages/me/**` mirror the root pages but select
-`FLAIRS.me`. Use `toFlairPath(basePath, route)` to build flair-correct links and pass
-`basePath="/me"` to shared components like `Header`.
+`blog`/`meBlog`/`llBlog`, `projects`/`meProjects`/`llProjects`, plus the media collections
+(`albums`/`meAlbums`, `snips`/`meSnips`, `playlists`/`mePlaylists`). The media collections
+are **optional** on `FlairConfig` — `longitudeLane` omits them. Only `blogCollection` and
+`projectsCollection` are actually read by pages today.
+
+Pages under `src/pages/me/**` and `src/pages/longitude-lane/**` mirror the root pages but
+select their own flair. Use `toFlairPath(basePath, route)` to build flair-correct links and
+pass `basePath` (typed `FlairBasePath`) to shared components like `Header`. `Header` derives
+its wordmark from `FLAIR_BY_BASE_PATH[basePath].logoText`, so flair-aware layouts
+(`Posts`, `TagPosts`, `PostDetails`) get the right branding without threading a prop.
+
+**Adding a flair:** extend `FlairId`/`FlairBasePath`/the collection-name unions in
+`src/flair/config.ts`, add the entry to `FLAIRS` *and* `FLAIR_BY_BASE_PATH` (the latter is a
+total `Record`, so TypeScript will flag a missing entry), register the collections in
+`src/content/config.ts`, then copy `src/pages/longitude-lane/**` as the page template.
+Shared components type `basePath` as `FlairBasePath` and derive their prefix via
+`basePath === "/" ? "" : basePath` — never hardcode a comparison against one flair.
 
 `src/utils/flairPostSplit.ts` is the exception to the strict collection split: posts in the
 `blog` collection tagged music/sheet-music (or in `PERSONAL_POST_SLUGS`) are filtered *out*
@@ -52,6 +66,11 @@ All collections and Zod schemas live in `src/content/config.ts` (Astro
 optional geospatial fields (`coordinates`, `geojson`, `geojsonUrl`, `boundingPolygon`) that
 drive the interactive project map. Photo/album collections use Astro's `image()` for typed
 local image assets. Edit schemas here and adjust `schemaValidation.test.ts` together.
+
+`llProjects` mirrors the `projects` shape except `category`, which is a free-form string
+defaulting to `"studio"` — the academic taxonomy (`dense-street-imagery`, etc.) does not
+apply to studio work. `ProjectCard`/`ProjectCardGrid` accept the `ProjectEntry` union from
+`src/types/content.ts` (alongside `PostEntry`), so they render any flair's projects.
 
 ### Issue-driven content automation
 
@@ -86,8 +105,9 @@ support this. The `claustrophobic-streets` post is the main consumer.
   `@resvg/resvg-js` is excluded from Vite `optimizeDeps`.
 - **Social sharing** — see `SOCIAL_SHARING.md`; `ShareLinks.astro`,
   `InstagramStoryShare.astro`, `socialSharing.ts`.
-- **HoverReveal / satellites** — floating annotation cards tethered to body text; see
-  `wiki/hover-reveal-satellites.md` before touching `HoverReveal.astro`.
+- **HoverReveal** — words in body text that open an image (as a float the paragraph wraps
+  around, placed with Pretext in `src/utils/hoverRevealLayout.ts`) or an inline
+  parenthetical note; see `wiki/hover-reveal-satellites.md` before touching `HoverReveal.astro`.
 
 ## Conventions
 

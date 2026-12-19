@@ -2,13 +2,14 @@ import Fuse from "fuse.js";
 import { useEffect, useRef, useState, useMemo, type FormEvent } from "react";
 import Card from "@components/Card";
 import type { PostData } from "../types/content";
+import type { FlairBasePath } from "@flair/config";
 
 export type SearchItem = {
   title: string;
   description: string;
   data: PostData;
   slug: string;
-  basePath?: "/" | "/me";
+  basePath?: FlairBasePath;
 };
 
 interface Props {
@@ -109,7 +110,8 @@ export default function SearchBar({ searchList }: Props) {
       <ul>
         {searchResults &&
           searchResults.map(({ item, refIndex }) => {
-            const basePrefix = item.basePath === "/me" ? "/me" : "";
+            const basePrefix =
+              !item.basePath || item.basePath === "/" ? "" : item.basePath;
             return (
               <Card
                 href={`${basePrefix}/posts/${item.slug}/`}

@@ -7,28 +7,82 @@ export interface Props {
   centered?: boolean;
   compact?: boolean;
   names?: string[];
+  /** Render a row of text links separated by dots instead of icons. */
+  text?: boolean;
+  /** With `text`: hang a bar in each platform's color below its link
+   *  (see `.social-bar` below). */
+  bars?: boolean;
 }
 
-const { centered = false, compact = false, names } = Astro.props;
+const { centered = false, compact = false, names, text = false, bars = false } = Astro.props;
 const filteredSocials = SOCIALS.filter(
   social => social.active && (!names || names.includes(social.name))
 );
+
+// `name` doubles as the icon key, so display spellings live here.
+const DISPLAY_NAMES: Record<string, string> = { Github: "GitHub", Arena: "Are.na" };
+const displayName = (name: string) => DISPLAY_NAMES[name] ?? name;
+
+/**
+ * Bars: each platform's color, the text color that reads on it, and how far
+ * the bar runs down from the top of the link. Light / dark theme: GitHub is
+ * a black-and-white brand, so it flips to white in dark mode. Are.na's
+ * lavender and SoundCloud's orange take black text (white on them is too
+ * faint). The lengths are
+ * staggered; none reaches the header's bottom (see `--bar-room`).
+ */
+type Bar = { light: string; dark: string; ink: string; darkInk: string; length: string };
+const BARS: Record<string, Bar> = {
+  Github: { light: "#181717", dark: "#f0f6fc", ink: "#ffffff", darkInk: "#181717", length: "4.75rem" },
+  LinkedIn: { light: "#0a66c2", dark: "#0a66c2", ink: "#ffffff", darkInk: "#ffffff", length: "3.25rem" },
+  Arena: { light: "#a499b1", dark: "#a499b1", ink: "#000000", darkInk: "#000000", length: "4.25rem" },
+  SoundCloud: { light: "#ff5500", dark: "#ff5500", ink: "#000000", darkInk: "#000000", length: "4rem" },
+};
+const barStyle = (name: string) => {
+  const bar = bars ? BARS[name] : undefined;
+  return bar
+    ? `--bar-light: ${bar.light}; --bar-dark: ${bar.dark}; --bar-ink: ${bar.ink}; --bar-dark-ink: ${bar.darkInk}; --bar-length: ${bar.length};`
+    : undefined;
+};
 ---
+
+{
+  text ? (
+    <ul class:list={["social-text", { "has-bars": bars }]}>
+      {filteredSocials.map((social, i) => (
+        <li>
+          {i > 0 && !bars && <span class="social-text-sep" aria-hidden="true">·</span>}
+          <a
+            href={social.href}
+            title={social.linkTitle.trim()}
+            style={barStyle(social.name)}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {displayName(social.name)}
+          </a>
+        </li>
+      ))}
+    </ul>
+  ) : (
 
 <div class={`social-icons ${centered ? "flex" : ""} ${compact ? "compact" : ""}`}>
   {
-    filteredSocials.map(social => (
+    // Text-only socials (no entry in socialIcons) are skipped in icon mode.
+    filteredSocials.filter(social => social.name in socialIcons).map(social => (
       <LinkButton
         href={social.href}
         className="link-button-social"
         title={social.linkTitle}
       >
-        <Fragment set:html={socialIcons[social.name]} />
+        <Fragment set:html={socialIcons[social.name as keyof typeof socialIcons]} />
         <span class="sr-only">{social.linkTitle}</span>
       </LinkButton>
     ))
   }
 </div>
+  )
+}
 
 <style>
   .social-icons {
@@ -53,4 +107,73 @@ const filteredSocials = SOCIALS.filter(
     stroke-width: 0.65 !important;
   }
   /* All SVG normalization lives in base.css to avoid duplication */
+
+  .social-text {
+    @apply flex flex-wrap items-center text-sm;
+    line-height: 1.2;
+  }
+  .social-text li {
+    @apply flex items-center;
+  }
+  .social-text a {
+    @apply hover:text-skin-accent;
+    text-decoration: none;
+  }
+  .social-text-sep {
+    @apply px-1.5 opacity-60;
+  }
+
+  /* A bar as wide as the link, running down from the top of its text,
+     behind it; the text takes a color that reads on the bar. */
+  /* No dots: the bars sit flush, side by side, each word padded inside
+     its own bar. */
+  .social-text.has-bars a[style] {
+    position: relative;
+    isolation: isolate;
+    padding: 0.35em 0.45em 0;
+    font-weight: 700;
+    color: var(--bar-ink);
+  }
+  .social-text.has-bars a[style]::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    left: 0;
+    right: 0;
+    /* --bar-room: the space above the header's bottom, less a gap; set
+       by Header.astro so no bar reaches the bottom, at full height or
+       shrunk. Bars taller than the room shorten to it. */
+    height: min(var(--bar-length), var(--bar-room, var(--bar-length)));
+    background-color: var(--bar-light);
+    pointer-events: none;
+    transition: height 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  /* Hovered in the full header, a bar rolls up to its shrunk-header length
+     (--bar-room-shrunk, set by Header.astro). */
+  .social-text.has-bars a[style]:hover::after,
+  .social-text.has-bars a[style]:focus-visible::after {
+    height: min(var(--bar-length), var(--bar-room-shrunk, var(--bar-length)));
+  }
+  :global(header#main-header.no-bar-roll) .social-text.has-bars a[style]::after {
+    transition: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .social-text.has-bars a[style]::after {
+      transition: none;
+    }
+  }
+  /* The accent hover color would fight the bar; underline instead. */
+  .social-text.has-bars a[style]:hover {
+    color: var(--bar-ink);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+  :global(html[data-theme="dark"]) .social-text.has-bars a[style],
+  :global(html[data-theme="dark"]) .social-text.has-bars a[style]:hover {
+    color: var(--bar-dark-ink);
+  }
+  :global(html[data-theme="dark"]) .social-text.has-bars a[style]::after {
+    background-color: var(--bar-dark);
+  }
 </style>

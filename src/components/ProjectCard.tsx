@@ -1,11 +1,11 @@
 import { slugifyStr } from "@utils/slugify";
-import type { CollectionEntry } from "astro:content";
 import type { FocusEvent, KeyboardEvent, MouseEvent } from "react";
 import { useContext, useState, useRef, useEffect } from "react";
 import { ProjectCardGridContext } from "./ProjectCardGridContext";
+import type { ProjectEntry } from "../types/content";
 
 export interface Props {
-  project: CollectionEntry<"projects">;
+  project: ProjectEntry;
   secHeading?: boolean;
 }
 

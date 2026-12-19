@@ -27,21 +27,20 @@ module.exports = {
         skin: {
           base: withOpacity("--color-text-base"),
           accent: withOpacity("--color-accent"),
-          inverted: withOpacity("--color-fill"),
+          "on-ink": withOpacity("--color-fill"),
         },
       },
       backgroundColor: {
         skin: {
           fill: withOpacity("--color-fill"),
           accent: withOpacity("--color-accent"),
-          inverted: withOpacity("--color-text-base"),
           card: withOpacity("--color-card"),
           "card-muted": withOpacity("--color-card-muted"),
         },
       },
       outlineColor: {
         skin: {
-          fill: withOpacity("--color-accent"),
+          accent: withOpacity("--color-accent"),
         },
       },
       borderColor: {
@@ -60,7 +59,6 @@ module.exports = {
       },
       fontFamily: {
         sans: ["parabolica-text", "sans-serif"],
-        serif: ["parabolica-text", "sans-serif"],
         mono: ["parabolica-text", "sans-serif"],
       },
 

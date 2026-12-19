@@ -1,8 +1,18 @@
-# Satellites: adding hover-reveal annotations
+# Hover reveals: images and notes that open inside the text
 
-Satellites are small floating cards (image, logo, or text) that bloom from
-a word or phrase in body text, connected by a hand-drawn curve. They are
-rendered by the `HoverReveal` component.
+A hover reveal is a word or phrase in body text that opens a photo, logo, or
+short note when you hover, click or tap it, and stays open until it's
+clicked again. It's rendered by the
+`HoverReveal` component. Nothing floats over the text. Instead, the reveal
+opens *inside* the paragraph, and the surrounding text makes room for it.
+
+- **Image / logo**: the card fades in at the free spot nearest the word
+  (a line below it, beside it, or in the space under the text), and the
+  rest of the paragraph wraps around it.
+- **Text**: the note appears in the sentence as a parenthetical right after
+  the word, e.g. "informational norms (expectations around how information
+  should flow between parties) and …", and wraps with the paragraph. It
+  appears and disappears whole (a short fade).
 
 ## Quick example
 
@@ -16,125 +26,140 @@ import HoverReveal from "@components/HoverReveal.astro";
   <HoverReveal
     id="cornell-tech"
     variant="image"
-    src="/assets/cornell-tech.jpg"
+    src="/assets/cornell-tech.webp"
     alt="Cornell Tech campus on Roosevelt Island"
     label="Cornell Tech campus"
     size="lg"
     shape="rect"
-    placement="top-right"
-    curve="arc-right"
-    distance="normal"
-  >Cornell Tech</HoverReveal>, on Roosevelt Island.
+  >Cornell Tech</HoverReveal>, on Roosevelt Island. I study
+  <HoverReveal
+    id="informational-norms"
+    variant="text"
+    text="expectations around how information should flow between parties"
+    label="Informational norms"
+  >informational norms</HoverReveal>.
 </p>
 ```
 
-The word between the tags is the **anchor** — it gets the dotted accent
-underline. On hover/focus, the tether draws itself and the card pops in.
+The phrase between the tags is the **anchor**. It gets a chunky band in the
+card colour (sage in light mode), drawn as a background so it sits behind the
+glyphs and overlaps their bottoms slightly. Hover/open switches the band to the
+accent colour.
 
 ## Props reference
 
 | prop | type | default | notes |
 |---|---|---|---|
 | `id` | string | — | Required for accessibility. Used for `aria-describedby`. |
-| `variant` | `"image" \| "logo" \| "text"` | `"image"` | Card content type |
+| `variant` | `"image" \| "logo" \| "text"` | `"image"` | What opens |
 | `src` | string | — | Image path (for `image` / `logo`). Put the file in `public/assets/`. |
 | `alt` | string | `""` | Image alt text |
-| `text` | string | — | For `variant="text"` |
-| `href` | string | — | Makes the card clickable. If set, card becomes an `<a>`. |
-| `external` | boolean | `false` | Opens `href` in new tab |
+| `text` | string | — | For `variant="text"`. Write it as it should read *inside* the parentheses: lowercase, no final period. |
+| `href` | string | — | Makes an image/logo card clickable. |
+| `external` | boolean | `false` | Opens `href` in a new tab |
 | `label` | string | — | Accessible label for the card |
-| `size` | `"sm" \| "md" \| "lg"` | `"sm"` | Base card size (88 / 116 / 148 px) |
-| `shape` | `"circle" \| "rect" \| "portrait"` | `"circle"` | `rect` = 1.5:1 landscape, `portrait` ≈ 1:1.5 book-cover |
-| `placement` | `"top-right" \| "top-left" \| "bottom-right" \| "bottom-left"` | `"top-right"` | Which corner the card floats toward |
-| `curve` | `"natural" \| "arc-right" \| "arc-left" \| "taut" \| "loop"` | `"natural"` | Shape of the tether line |
-| `distance` | `"short" \| "normal" \| "long" \| "xlong"` | `"normal"` | Multiplies tether length (0.7× / 1× / 1.6× / 2.2×) |
+| `size` | `"sm" \| "md" \| "lg"` | `"sm"` | Image/logo base size (88 / 116 / 148 px). Ignored for text. |
+| `shape` | `"circle" \| "rect" \| "portrait"` | `"circle"` | `rect` = 1.5:1 landscape, `portrait` ≈ 1:1.5 book-cover. Ignored for text. |
 
-## Choosing placement
+There are no placement props. Where an image opens is worked out each time it
+opens (see below). The old `placement`, `curve` and `distance` props, and the
+tether line, are gone.
 
-Pick the placement based on where the word sits in the paragraph:
+## How image placement works
 
-- Words near the **left margin** → `top-right` or `bottom-right` (card opens into the text, not off-screen)
-- Words near the **right margin** → `top-left` or `bottom-left`
-- Words on the **first line** → prefer `bottom-*` so the card doesn't collide with the header
-- Words on the **last line** → prefer `top-*`
+`src/utils/hoverRevealLayout.ts` plans the placement with
+[Pretext](https://github.com/chenglou/pretext) (`@chenglou/pretext`). Pretext
+re-creates the paragraph's line breaks in plain JS from canvas-measured text
+widths, so the browser never has to lay the page out again while the planner
+thinks.
 
-## Choosing a curve
+Reveals stay open, so a paragraph can hold several cards at once. Each
+card is **pinned** at an exact spot in its paragraph. Where it cuts into
+lines of text, the text wraps around it. Below the text there's nothing to
+wrap, so cards can sit anywhere: directly under their word, or side by side.
 
-- `natural` — default. A gentle quadratic bow, good for most cases.
-- `taut` — almost straight. Use when space is tight or the vibe is restrained.
-- `arc-right` — swoops rightward past the card, then curves back left. Dramatic.
-- `arc-left` — mirrored swoop.
-- `loop` — playful S-crossing curve. Use sparingly — it's loud.
+A card's **placement** is a line offset from its word (0 = level with the
+word's line, 1 = the line below, … up to 16) plus where across: against the
+left edge, the right edge, or "free" at an offset from the word's centre (so
+it follows the word if the text reflows). When a card opens, the planner
+tries spots nearest the word first: under the word, against either edge,
+and against the sides of open cards, at each line offset. It takes the first
+spot that:
 
-`arc-right` on a `top-right` placement means "the curve bulges out to the
-right before reaching the card." `arc-left` on the same placement means
-"the curve bulges to the left before reaching the card." Direction is
-absolute (screen-space), not relative to the placement.
+- overlaps no open card;
+- moves no word: not the hovered one, and not any open card's word above it
+  (so on lines of text a card ends up against an edge or other cards, since
+  one placed mid-line would push the words beside it away);
+- leaves every line at least 30% of the column wide (96 px minimum);
+- lets every open card keep its own placement.
 
-## Choosing distance
+If nothing passes the last test, it takes the nearest spot that passes the
+others, and the displaced cards find their own nearest spots. If no spot
+passes at all, the card goes below every open card, under its word.
 
-`distance` scales how far the card floats from the anchor word:
+Whenever the text reflows (a card or note opens or closes, the column is
+resized, fonts load), `layoutAll` re-places every card from where its word
+now falls, keeping each placement where it still fits. So open cards travel
+with their words, and nothing that's open gets covered.
 
-- `short` (0.7×) — the card hugs the word
-- `normal` (1×) — default
-- `long` (1.6×) — the card floats well off
-- `xlong` (2.2×) — the card is clearly in the margin
+Cards are capped at 45% of the column width, so they shrink on phones.
 
-Longer distances combine well with `arc-*` curves (the curve has more room
-to express itself).
+In the DOM, the cards are absolutely positioned in the paragraph (which is
+`position: relative; display: flow-root`). The text wraps around them via
+`exclusionBands`: at the start of the paragraph, a stack of floats down each
+side, each band as wide as the cards reach in from that edge there (often
+0), sorted by top and each cleared below the last on its side. The bands
+stop at the end of the text; a last zero-width band reaches the lowest
+card, so the paragraph grows to contain the cards.
+
+If Pretext's line breaks ever disagree with the browser's (for example, if a
+font hasn't loaded yet), the planner only places the new card below its word,
+which can't move the word whatever the simulation got wrong.
+
+## Behaviour
+
+- **Mouse**: opens 60 ms after the pointer enters the word (so words the
+  pointer merely crosses don't open). Moving away doesn't close it.
+- **Click / tap**: toggles the word. Clicking an open card or note also
+  closes it; a card with a link follows the link instead.
+- **Keyboard**: the anchor is a focusable button (`tabindex="0"`,
+  `role="button"`, `aria-expanded`); Enter or Space toggles it.
+- Any number of reveals can be open at once.
+- Opening: the text makes room at once and the card fades in. Closing: the
+  card fades out, then the text closes up.
+- `prefers-reduced-motion`: no scale, just a short fade.
 
 ## Adding a new image
 
-1. Drop the image in `public/assets/`. Use a descriptive filename: `venue-name.jpg`, `person-portrait.png`, etc.
-2. Optimize the file — circle-cropped portraits work well around 400×400; landscape photos around 800×534 (3:2).
-3. Reference it as `src="/assets/your-file.jpg"`.
-4. Give each satellite a unique `id` (kebab-case).
-5. Always supply `alt` and `label` for accessibility.
+1. Drop the image in `public/assets/` with a descriptive filename.
+2. Optimize it: square images around 400×400, landscape around 800×534 (3:2).
+3. Reference it as `src="/assets/your-file.webp"`.
+4. Give each reveal a unique kebab-case `id`, and supply `alt` and `label`.
 
 ## Accessibility
 
-- The anchor word is keyboard-focusable (`tabindex="0"`) and opens the card on `:focus-within`.
-- `aria-describedby` links the word to the card's id.
-- On touch/coarse-pointer devices the card opens on tap (`.is-tapped`, 3 s auto-close) and is **scaled down but still shown** ≤640px — it is not hidden.
-- `prefers-reduced-motion` suppresses the spring animation but keeps the opacity fade.
-
-## Placement is automatic & header-safe
-
-The authored `placement` / `distance` / `curve` are only a *preference*. At
-open time the component's script (`resolve()` in `HoverReveal.astro`)
-recomputes the card position against a **safe region** whose top edge is the
-live `#main-header` box (`safeInsets()`), so a card can never be drawn behind
-the fixed header or off any viewport edge.
-
-- On **coarse-pointer** devices it always uses the deterministic path: the
-  card + tether switch to `position: fixed` in viewport coordinates and the
-  tether re-attaches to the anchor word's nearest line fragment — so a
-  wrapped inline word can't throw the geometry off. Scrolling while open
-  dismisses the card (it can't drift, being fixed).
-- On **fine-pointer** devices, if the authored placement fits the safe
-  region it's used verbatim (the curve presets below still apply); otherwise
-  the same constrained path runs.
-
-Practical effect: choosing `placement`/`distance` well still gives the nicest
-*default* curve on desktop, but you no longer need to hand-tune them to avoid
-the header or small screens — that's handled.
-
-## Examples to crib from
-
-See `src/pages/index.astro` hero paragraph:
-- **I** — circular self-portrait, `sm` / `circle` / `top-right` / `natural` / `xlong`
-- **Cornell Tech** — rectangular campus photo, `lg` / `rect` / `top-right` / `arc-right` / `normal`
-- **non-fiction** — book cover, `md` / `portrait` / `top-right` / `natural` / `normal`
+- `aria-describedby` links the anchor to its card (or note), so screen
+  readers announce the description without it being opened.
+- The visible text note is `aria-hidden`, so it isn't read twice.
 
 ## Where the pieces live
 
-- Component: `src/components/HoverReveal.astro`
-- Styles: `src/styles/base.css` (search for `/* ===== Hover Reveal (Marginalia) ===== */`)
-- Tether paths: defined inline in the component (`tetherPaths` object)
-- Size + distance tokens: defined inline in the component (`sizeTokens`, `distTokens`)
+- Component and its event script: `src/components/HoverReveal.astro`
+- Placement planner (Pretext): `src/utils/hoverRevealLayout.ts`
+- Styles: `src/styles/base.css`, under `/* ===== Hover Reveal (in-text images) ===== */`
 
 ## Gotchas
 
-- **Don't use a `<div>` inside inline text.** The card has to be a `<span>` or `<a>` — the component handles this. If you extend the component, don't swap in block elements.
-- **Card custom properties must be inline styles.** The CSS minifier strips rules that only declare custom properties, which is why `--reveal-size` / `--reveal-dist` are set via the `style` attribute rather than class-based overrides.
-- **SVG has `overflow: visible`** so `arc-*` and `loop` curves can swoop outside the tether's bounding box.
+- **Write modifier class names out in full.** Tailwind only keeps `@layer`
+  rules for class names it can find in source files, and it can't read
+  template strings like `` `card--${variant}` ``. The component uses lookup
+  maps (`VARIANT_CLASS`, `SHAPE_CLASS`) for this reason.
+- **Keep the markup last in the component file.** Any whitespace after it
+  renders as a space between the anchor word and the punctuation that follows
+  it ("Cornell Tech ,").
+- **Paragraphs with reveals become `display: flow-root`** (class
+  `hover-reveal-host`, added on load) so they contain the floats.
+- **Line-height must be uniform.** The planner assumes every line in the
+  paragraph is one `line-height` tall. Inline images or mixed font sizes
+  inside such a paragraph would throw the simulation off. It would then fall
+  back to the safe below-the-word placement.

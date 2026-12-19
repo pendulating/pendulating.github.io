@@ -10,11 +10,11 @@ import { slugifyStr } from "@utils/slugify";
 import ShareLinks from "@components/ShareLinks.astro";
 import InstagramStoryShare from "@components/InstagramStoryShare.astro";
 import { SITE } from "@config";
-import { toFlairPath } from "@flair/config";
+import { toFlairPath, type FlairBasePath } from "@flair/config";
 
 export interface Props {
   post: PostEntry;
-  basePath?: "/" | "/me";
+  basePath?: FlairBasePath;
 }
 
 const { post, basePath = "/" } = Astro.props;
@@ -63,7 +63,7 @@ const layoutProps = {
 <Layout {...layoutProps}>
   <Header basePath={basePath} />
 
-  <div class="mx-auto flex w-full max-w-3xl justify-center px-6 pt-48">
+  <div class="below-header mx-auto flex w-full max-w-3xl justify-center px-6">
     <a
       href={toFlairPath(basePath, "/posts/")}
       class="focus-outline mb-2 flex hover:opacity-75"

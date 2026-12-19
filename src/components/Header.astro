@@ -2,16 +2,29 @@
 import { LOGO_IMAGE, SITE } from "@config";
 import LinkButton from "./LinkButton.astro";
 import Socials from "./Socials.astro";
-import { toFlairPath } from "@flair/config";
+import GridWordmark from "./GridWordmark.astro";
+import {
+  toFlairPath,
+  FLAIR_BY_BASE_PATH,
+  type FlairBasePath,
+} from "@flair/config";
 
 export interface Props {
   activeNav?: "posts" | "tags" | "search" | "cv";
-  basePath?: "/" | "/me";
+  basePath?: FlairBasePath;
+  /** Wordmark text. Defaults to the wordmark of the flair at `basePath`. */
+  logoText?: string;
   /** Show the search nav item. Off on the home page. */
   showSearch?: boolean;
 }
 
 const { activeNav, basePath = "/", showSearch = true } = Astro.props;
+const flair = FLAIR_BY_BASE_PATH[basePath];
+const { logoText = flair.logoText } = Astro.props;
+// Flairs that opt into the grid alphabet set their wordmark and nav labels
+// in it. A custom `logoText` prop always renders as plain text.
+const useGridAlphabet = flair.gridWordmark === true;
+const useGridWordmark = useGridAlphabet && logoText === flair.logoText;
 const currentPath = Astro.url.pathname;
 const isMeContext =
   basePath === "/me" || currentPath === "/me" || currentPath.startsWith("/me/");
@@ -32,12 +45,14 @@ const isMeContext =
                   width={LOGO_IMAGE.width}
                   height={LOGO_IMAGE.height}
                 />
+              ) : useGridWordmark ? (
+                <GridWordmark text={logoText} />
               ) : (
-                "Matt Franchi"
-              ) 
+                logoText
+              )
             }
           </a>
-          <Socials compact names={["Github", "LinkedIn"]} />
+          <Socials text bars names={["Github", "LinkedIn", "Arena", "SoundCloud"]} />
         </div>
         {
           isMeContext && (
@@ -82,12 +97,12 @@ const isMeContext =
         <ul id="menu-items">
           <li>
             <a href={toFlairPath(basePath, "/posts/")} class={activeNav === "posts" ? "active" : ""}>
-              WRITING
+              {useGridAlphabet ? <GridWordmark text="Writing" class="nav-wordmark" /> : "WRITING"}
             </a>
           </li>
           <li>
             <a href={`/assets/cv.pdf`} class={activeNav == 'cv' ? 'active' : ''}>
-              CV
+              {useGridAlphabet ? <GridWordmark text="CV" class="nav-wordmark" /> : "CV"}
             </a>
           </li>
           {
@@ -132,29 +147,14 @@ const isMeContext =
     flex-direction: column;
     align-items: flex-start;
     justify-content: center;
-    gap: 0.12rem;
+    gap: 0.35rem;
     line-height: 1;
-  }
-
-  .logo-social-stack :global(.social-icons) {
-    margin-top: -0.3rem;
   }
 
   #nav-menu {
     margin-top: 0.25rem;
   }
 
-  .logo-social-stack :global(.social-icons .link-button-social svg) {
-    width: 26px !important;
-    height: 26px !important;
-    stroke-width: 0.65 !important;
-  }
-
-  .logo-social-stack :global(.social-icons .link-button-social svg[stroke-width]),
-  .logo-social-stack :global(.social-icons .link-button-social .icon-tabler) {
-    stroke-width: 0.65 !important;
-  }
-  
   .brain-link {
     display: flex;
     align-items: center;
@@ -206,6 +206,59 @@ const isMeContext =
     }
   }
 </style>
+
+<script>
+  // Shrink the header once the page is scrolled; the size change is instant.
+  // The header is fixed, so changing its height never moves the page or
+  // re-triggers this.
+  const header = document.getElementById("main-header");
+  if (header) {
+    const SHRINK_AFTER = 48; // px scrolled
+    const BAR_GAP = 14; // px the social bars stop short of the header's bottom
+    let shrunk = window.scrollY > SHRINK_AFTER;
+    header.classList.toggle("shrunk", shrunk);
+
+    // The social bars (Socials.astro) run down from the top of their links
+    // but stop BAR_GAP above the header's bottom edge, at either height.
+    // --bar-room is the room in the header's current state; hovering a bar
+    // in the full header rolls it up to --bar-room-shrunk, the room it has
+    // in the shrunk header (measured by shrinking it for one synchronous
+    // read, never painted).
+    const bars = header.querySelector<HTMLElement>(".social-text.has-bars");
+    const roomNow = () =>
+      Math.max(0, header.getBoundingClientRect().bottom - bars!.getBoundingClientRect().top - BAR_GAP);
+    const fitBars = () => {
+      if (!bars) return;
+      const now = roomNow();
+      header.classList.toggle("shrunk", !shrunk);
+      const other = roomNow();
+      header.classList.toggle("shrunk", shrunk);
+      bars.style.setProperty("--bar-room", `${now}px`);
+      bars.style.setProperty("--bar-room-shrunk", `${shrunk ? now : other}px`);
+    };
+    fitBars();
+    document.fonts?.ready.then(fitBars);
+    window.addEventListener("resize", fitBars);
+
+    window.addEventListener(
+      "scroll",
+      () => {
+        const next = window.scrollY > SHRINK_AFTER;
+        if (next === shrunk) return;
+        shrunk = next;
+        // The header changes size instantly; so do the bars (their
+        // roll-up transition is for hover only).
+        header.classList.add("no-bar-roll");
+        header.classList.toggle("shrunk", next);
+        fitBars();
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => header.classList.remove("no-bar-roll")),
+        );
+      },
+      { passive: true },
+    );
+  }
+</script>
 
 <script>
   // Mobile menu functionality

@@ -1,0 +1,39 @@
+---
+/**
+ * Text set in the van Doesburg grid alphabet (`@utils/gridAlphabet`), drawn as
+ * a single SVG path filled with currentColor and sized in `em`, so it follows
+ * the surrounding font-size classes. A character with no glyph fails the build
+ * rather than rendering a gap; check `hasGridGlyphs` first for arbitrary text.
+ */
+import { GRID_ROWS, layoutGridText } from "@utils/gridAlphabet";
+
+export interface Props {
+  text: string;
+  class?: string;
+}
+
+const { text, class: className } = Astro.props;
+const { path, width } = layoutGridText(text);
+---
+
+<svg
+  class:list={["grid-wordmark", className]}
+  viewBox={`0 0 ${width} ${GRID_ROWS}`}
+  role="img"
+  aria-label={text}
+  xmlns="http://www.w3.org/2000/svg"
+>
+  <path d={path} fill="currentColor"></path>
+</svg>
+
+<style>
+  .grid-wordmark {
+    display: block;
+    height: 0.8em;
+    width: auto;
+    /* Descenders (Q's tail) hang below the viewBox. */
+    overflow: visible;
+    /* Override the global `svg` rule (h-6 w-6, fill-skin-base). */
+    fill: currentColor;
+  }
+</style>

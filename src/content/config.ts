@@ -38,6 +38,10 @@ const meBlog = defineCollection({
   schema: getBlogSchema,
 });
 
+const llBlog = defineCollection({
+  schema: getBlogSchema,
+});
+
 const photos = defineCollection({
   schema: ({ image }) =>
     z.object({
@@ -264,6 +268,43 @@ const meProjects = defineCollection({
     }),
 });
 
+// Longitude Lane studio work. Mirrors the `projects` shape so it can reuse
+// ProjectCard/ProjectCardGrid, but `category` is free-form: the academic
+// taxonomy (dense-street-imagery, etc.) does not apply to studio work.
+const llProjects = defineCollection({
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      venue: z.string(),
+      href: z.string().url().optional(),
+      tag: z.string().optional(),
+      pdf: z.string().url().optional(),
+      site: z.string().url().optional(),
+      siteLabel: z.string().optional(),
+      code: z.string().url().optional(),
+      bib: z.string().optional(),
+      category: z.string().default("studio"),
+      image: image().or(z.string()).optional(),
+      youtubeId: z.string().optional(),
+      pubDatetime: z.date(),
+      featured: z.boolean().optional(),
+      draft: z.boolean().optional(),
+      tags: z.array(z.string()).default(["others"]),
+      description: z.string().optional(),
+      order: z.number().optional(),
+      coordinates: z
+        .object({
+          latitude: z.number(),
+          longitude: z.number(),
+        })
+        .optional(),
+      geojson: z.any().optional(),
+      geojsonUrl: z.string().optional(),
+      boundingPolygon: z.any().optional(),
+      icon: z.string().optional(),
+    }),
+});
+
 const news = defineCollection({
   schema: z.object({
     date: z.date(),
@@ -275,6 +316,7 @@ const news = defineCollection({
 export const collections = {
   blog,
   meBlog,
+  llBlog,
   albums,
   meAlbums,
   photos,
@@ -285,5 +327,6 @@ export const collections = {
   mePlaylists,
   projects,
   meProjects,
+  llProjects,
   news,
 };

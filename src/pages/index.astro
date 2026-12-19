@@ -32,8 +32,10 @@ const sortedNews = [...newsEntries].sort(
   (a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime()
 );
 
+// Month and year only. Content dates are midnight UTC, so format in UTC or a
+// 1st-of-the-month item slips into the previous month in US time zones.
 const formatNewsDate = (date: Date) =>
-  date.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+  date.toLocaleDateString("en-US", { year: "numeric", month: "short", timeZone: "UTC" });
 
 const socialCount = SOCIALS.filter(social => social.active).length;
 ---
@@ -62,22 +64,29 @@ const socialCount = SOCIALS.filter(social => social.active).length;
             label="Cornell Tech campus"
             size="lg"
             shape="rect"
-            placement="top-right"
-            curve="arc-right"
-            distance="short"
           >Cornell Tech</HoverReveal>, and advised by Wendy Ju and Helen Nissenbaum.  My research is supported by the Cornell Tech Urban Tech Hub, the Cornell Dean's Excellence Fellowship, the Siegel PiTech PhD Impact Fellowship, and the Digital Life Initiative Doctoral Fellowship. During my PhD, I have held summer fellowships at Hayden AI and the Design Trust for Public Space. My scholarship has been covered in the New York Times, Gothamist, New York Post, The Economist, and other local NYC news outlets.
           <br><br>
 
           Since 2024, I co-organize the EAAMO Urban Data Working Group. View our scheduling <a href="https://urban-data-science-eaamo.github.io/" target="_blank" class="underline italic">here</a>.
           <br><br>
 
-          I care deeply about upholding the integrity of the norms our society has stewarded, through centuries of technological innovation, for public spaces. I am especially interested in informational norms (expectations around how information should flow between parties) and interaction norms (expectations around how people should interact & behave). 
+          I care deeply about upholding the integrity of the norms our society has stewarded, through centuries of technological innovation, for public spaces. I am especially interested in <HoverReveal
+            id="informational-norms"
+            variant="text"
+            text="expectations around how information should flow between parties"
+            label="Informational norms"
+          >informational norms</HoverReveal> and <HoverReveal
+            id="interaction-norms"
+            variant="text"
+            text="expectations around how people should interact & behave"
+            label="Interaction norms"
+          >interaction norms</HoverReveal>. 
           <br><br>
           I use the Contextual Integrity framework as a litmus:  if new practices in a context (e.g., public space) pose harms or benefits to affected parties, impact ethical and political (i.e., societal) values, or impact the attainment of contextual ends and values, then they warrant defense on ethical grounds. 
           <br><br>
-          I research, situate, analyze, model, and highlight the technologies that are being introduced into our cities; including networked dashboard cameras (FAccT '23 & '25, AutoUI '24, NYTimes Street Wars '24, NatComms '26), autonomous vehicles (FAccT '25), sidewalk delivery robots (CHI '25), and AI 'smart' glasses (to come). Complexity arises from the coupling of these sensing technologies with an artificial intelligence model, which produces diverse and perceptive inference-making capability. Interpretability hence becomes important. 
-          <br><br>
-          My interests have become increasingly more 'meta' (my favorite word) as I scrutinize LLM architectures, deontic logic, and moral philosophy. And so,  I now also research technical interventions at the *model* level (COLM '26),  with a focus on training-time finetuning methods, transformations for training data, and analyzing model behavior. 
+          I research, situate, analyze, model, and highlight the technologies that are being introduced into our cities; including networked dashboard cameras, autonomous vehicles, sidewalk delivery robots, and AI 'smart' glasses. Complexity arises from the coupling of these sensing technologies with an artificial intelligence model, which produces diverse and perceptive inference-making capability. Interpretability hence becomes important. 
+          
+          
 
           <br><br>
           I <HoverReveal
@@ -88,9 +97,6 @@ const socialCount = SOCIALS.filter(social => social.active).length;
             label="A piano I play"
             size="lg"
             shape="portrait"
-            placement="top-right"
-            curve="natural"
-            distance="short"
           >play</HoverReveal>, compose, and record neoclassical piano music, pendulate between <HoverReveal
             id="master-margarita"
             variant="image"
@@ -99,9 +105,6 @@ const socialCount = SOCIALS.filter(social => social.active).length;
             label="The Master and Margarita — a fiction favorite"
             size="lg"
             shape="portrait"
-            placement="top-right"
-            curve="natural"
-            distance="short"
           >fiction</HoverReveal> and <HoverReveal
             id="geb"
             variant="image"
@@ -110,9 +113,6 @@ const socialCount = SOCIALS.filter(social => social.active).length;
             label="Gödel, Escher, Bach — a non-fiction favorite"
             size="lg"
             shape="portrait"
-            placement="top-right"
-            curve="natural"
-            distance="short"
           >non-fiction</HoverReveal> books, <HoverReveal
             id="hike"
             variant="image"
@@ -121,9 +121,6 @@ const socialCount = SOCIALS.filter(social => social.active).length;
             label="A recent hike"
             size="lg"
             shape="rect"
-            placement="bottom-right"
-            curve="arc-right"
-            distance="short"
           >hike</HoverReveal> whilst on vacation, write, and <HoverReveal
             id="model"
             variant="image"
@@ -132,14 +129,11 @@ const socialCount = SOCIALS.filter(social => social.active).length;
             label="A modeling shoot"
             size="lg"
             shape="portrait"
-            placement="top-left"
-            curve="natural"
-            distance="short"
           >model</HoverReveal> once or twice per year.
         </p>
       </section>
       <section id="news" class="mt-8">
-        <h2 class="main-section-heading">News</h2>
+        <h2 class="news-lead">As of late:</h2>
         {
           sortedNews.length > 0 ? (
             <ul class="space-y-3">
@@ -175,7 +169,7 @@ const socialCount = SOCIALS.filter(social => social.active).length;
     </div>
     <div class="right-col">
       <section id='selected-work'>
-        <h2 class="main-section-heading">Research Projects</h2>
+        <h2 class="sr-only">Research Projects</h2>
         <ProjectCardGrid projects={sortedProjects} client:idle />
       </section>
     </div>

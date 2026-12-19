@@ -22,7 +22,7 @@ export const SITE: Site = {
   author: "Matt Franchi",
   profile: "https://mfranchi.net",
   desc: "Matt Franchi is a computer science PhD candidate at Cornell University, interested in computational social science and urban sensing. Extra-academically, he writes peaceful piano compositions, models, and plays with generative AI models.",
-  title: "Matt Franchi",
+  title: "mfranchi academic",
   ogImage: "astropaper-og.jpg",
   lightAndDarkMode: true,
   postPerIndex: 4,
@@ -66,6 +66,18 @@ export const SOCIALS: SocialObjects = [
     name: "LinkedIn",
     href: "https://linkedin.com/in/mattfranchi",
     linkTitle: `${SITE.title} on LinkedIn`,
+    active: true,
+  },
+  {
+    name: "Arena",
+    href: "https://www.are.na/m-f-mptdsdtguei",
+    linkTitle: `${SITE.title} on Are.na`,
+    active: true,
+  },
+  {
+    name: "SoundCloud",
+    href: "https://soundcloud.com/pendulating",
+    linkTitle: `${SITE.title} on SoundCloud`,
     active: true,
   },
   {
