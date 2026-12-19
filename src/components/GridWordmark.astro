@@ -4,16 +4,19 @@
  * a single SVG path filled with currentColor and sized in `em`, so it follows
  * the surrounding font-size classes. A character with no glyph fails the build
  * rather than rendering a gap; check `hasGridGlyphs` first for arbitrary text.
+ * `weight` is the stroke thickness in cells (1 = the original alphabet; lower
+ * is lighter, at the same cap height and letter widths).
  */
 import { GRID_ROWS, layoutGridText } from "@utils/gridAlphabet";
 
 export interface Props {
   text: string;
   class?: string;
+  weight?: number;
 }
 
-const { text, class: className } = Astro.props;
-const { path, width } = layoutGridText(text);
+const { text, class: className, weight = 1 } = Astro.props;
+const { path, width } = layoutGridText(text, weight);
 ---
 
 <svg
