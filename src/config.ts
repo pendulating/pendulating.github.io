@@ -70,7 +70,7 @@ export const SOCIALS: SocialObjects = [
   },
   {
     name: "Arena",
-    href: "https://www.are.na/mfranchi",
+    href: "https://www.are.na/matt-writing-yuv3pdzawpe",
     linkTitle: `${SITE.title} on Are.na`,
     active: true,
   },
