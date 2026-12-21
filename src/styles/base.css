@@ -771,9 +771,9 @@ html:not(.brain-layout) {
     --underline: var(--color-card);
     cursor: pointer;
     background-image: linear-gradient(rgb(var(--underline)), rgb(var(--underline)));
-    background-size: 100% 0.34em;
+    background-size: 100% 0.26em;
     background-repeat: no-repeat;
-    background-position: 0 100%;
+    background-position: left 0 bottom 0.1em;
     padding-bottom: 0;
     outline: none;
   }
