@@ -268,7 +268,7 @@ export default function ProjectCard({ project, secHeading = true }: Props) {
   return (
     <article
       ref={cardRef}
-      className={`project-card ${isExpanded ? "is-expanded" : "is-minimized"}`}
+      className={`project-card ${isExpanded ? "is-expanded" : "is-minimized"}${data.wip ? " is-wip" : ""}`}
       data-expanded={isExpanded}
       data-slug={slug}
       tabIndex={0}

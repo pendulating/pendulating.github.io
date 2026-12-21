@@ -91,12 +91,14 @@ export default function ProjectCardGrid({
       rafId = requestAnimationFrame(pickFocusedCard);
     };
 
-    window.addEventListener("scroll", onScroll, { passive: true });
+    // Capture, so scrolling inside the project column (its own scroller in
+    // the two-column layout) counts as well as scrolling the page.
+    document.addEventListener("scroll", onScroll, { passive: true, capture: true });
     // Run once on mount to expand the initially visible card.
     pickFocusedCard();
 
     return () => {
-      window.removeEventListener("scroll", onScroll);
+      document.removeEventListener("scroll", onScroll, { capture: true });
       cancelAnimationFrame(rafId);
     };
   }, []);

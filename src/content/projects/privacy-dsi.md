@@ -8,5 +8,5 @@ category: "dense-street-imagery"
 pubDatetime: 2025-06-26
 featured: true
 tags: ["publication", "privacy", "audits"]
-order: 2
+order: 5
 ---

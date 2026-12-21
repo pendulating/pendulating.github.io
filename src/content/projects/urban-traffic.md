@@ -9,7 +9,7 @@ image: "../../assets/selected-work/autoui.jpg"
 pubDatetime: 2024-06-15
 featured: true
 tags: ["publication", "computer vision", "urban sensing"]
-order: 3
+order: 9
 coordinates:
   latitude: 40.7530
   longitude: -73.9520

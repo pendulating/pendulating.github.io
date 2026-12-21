@@ -217,6 +217,7 @@ const projects = defineCollection({
       tags: z.array(z.string()).default(["others"]),
       description: z.string().optional(),
       order: z.number().optional(),
+      wip: z.boolean().optional(), // In progress / to appear: drawn as a half-height card
       coordinates: z.object({
         latitude: z.number(),
         longitude: z.number(),
@@ -255,6 +256,7 @@ const meProjects = defineCollection({
       tags: z.array(z.string()).default(["others"]),
       description: z.string().optional(),
       order: z.number().optional(),
+      wip: z.boolean().optional(), // In progress / to appear: drawn as a half-height card
       coordinates: z
         .object({
           latitude: z.number(),
@@ -292,6 +294,7 @@ const llProjects = defineCollection({
       tags: z.array(z.string()).default(["others"]),
       description: z.string().optional(),
       order: z.number().optional(),
+      wip: z.boolean().optional(), // In progress / to appear: drawn as a half-height card
       coordinates: z
         .object({
           latitude: z.number(),

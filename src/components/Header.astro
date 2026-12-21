@@ -96,13 +96,8 @@ const isMeContext =
         </button>
         <ul id="menu-items">
           <li>
-            <a href={toFlairPath(basePath, "/posts/")} class={activeNav === "posts" ? "active" : ""}>
-              {useGridAlphabet ? <GridWordmark text="Writing" class="nav-wordmark" /> : "WRITING"}
-            </a>
-          </li>
-          <li>
             <a href={`/assets/cv.pdf`} class={activeNav == 'cv' ? 'active' : ''}>
-              {useGridAlphabet ? <GridWordmark text="CV" class="nav-wordmark" /> : "CV"}
+              {useGridAlphabet ? <GridWordmark text="CV" class="nav-wordmark" weight={0.8} /> : "CV"}
             </a>
           </li>
           {
@@ -151,8 +146,14 @@ const isMeContext =
     line-height: 1;
   }
 
-  #nav-menu {
-    margin-top: 0.25rem;
+  /* Desktop: top-align the nav with the logo stack rather than centring it
+     on the whole stack (name + social bars). The name and the CV wordmark
+     share a cap height and the same 0.25rem top padding (.logo py-1, nav
+     link py-1), so tops aligned puts CV level with the name. */
+  @media (min-width: 640px) {
+    .top-nav-wrap {
+      align-items: flex-start;
+    }
   }
 
   .brain-link {

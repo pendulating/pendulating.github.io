@@ -430,10 +430,23 @@ html:not(.brain-layout) {
      so switching pages doesn't shift the layout. 1em / 5 rows = 0.2em. */
   nav#nav-menu .nav-wordmark {
     box-sizing: content-box;
+    /* Same cap height as the name wordmark (logo font size × 1.15), in
+       both header states, so the underbar (0.2em = one cell) scales too. */
+    font-size: calc(1.25rem * 1.15);
     height: 1em;
     margin-inline: auto;
     padding-bottom: 0.2em;
     border-bottom: 0.2em solid transparent;
+  }
+
+  @media (min-width: 640px) {
+    nav#nav-menu .nav-wordmark {
+      font-size: calc(1.5rem * 1.15);
+    }
+
+    header#main-header.shrunk nav#nav-menu .nav-wordmark {
+      font-size: calc(1.25rem * 1.15);
+    }
   }
 
   nav#nav-menu a.active .nav-wordmark {
@@ -1222,6 +1235,22 @@ html:not(.brain-layout) {
   }
 }
 
+/* Two-column home: the project column is as tall as its cards need, but
+   never taller than the text column beside it; past that it scrolls on its
+   own. `contain: size` takes its content out of the row's height, so the
+   grid row is sized by the left column alone and the right one stretches
+   to match it. */
+@media (min-width: 1025px) {
+  #main-content.home-content .right-col {
+    contain: size;
+    align-self: stretch;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(var(--color-text-base), 0.25) transparent;
+  }
+}
+
 /* Medium to Large Screens */
 @media (min-width: 1024px) {
   .project-card {
@@ -1374,6 +1403,38 @@ html:not(.brain-layout) {
   .project-media-container {
     aspect-ratio: 1 / 1 !important;
   }
+}
+
+/* Work in progress / to appear (`wip: true`): half-height cards. The image
+   keeps its width and is cropped to half its height; the card grows past
+   that only when its text needs the room (e.g. expanded, with buttons). */
+@media (min-width: 1025px) {
+  .project-card.is-wip .project-layout {
+    min-height: calc(var(--project-media-size) / 2);
+  }
+
+  .project-card.is-wip .project-media-container {
+    height: calc(var(--project-media-size) / 2);
+    min-height: calc(var(--project-media-size) / 2);
+  }
+}
+
+@media (max-width: 1024px) {
+  .project-card.is-wip .project-media-container {
+    aspect-ratio: 2 / 1 !important;
+  }
+}
+
+/* Back-to-back WIP cards without images would merge into one block of card
+   colour, so alternate a shade: every second card in a run gets a light
+   wash of the text colour (darker sage in light mode, lighter in dark). */
+.project-card.is-wip + .project-card.is-wip .project-empty-media,
+.project-card.is-wip + .project-card.is-wip + .project-card.is-wip + .project-card.is-wip .project-empty-media {
+  background-image: linear-gradient(rgba(var(--color-text-base), 0.1), rgba(var(--color-text-base), 0.1));
+}
+
+.project-card.is-wip + .project-card.is-wip + .project-card.is-wip .project-empty-media {
+  background-image: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

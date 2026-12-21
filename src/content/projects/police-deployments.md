@@ -9,7 +9,7 @@ category: "computational-social-science"
 pubDatetime: 2023-06-12
 featured: true
 tags: ["publication", "computational social science", "societal inequality"]
-order: 5
+order: 10
 coordinates:
   latitude: 40.7128
   longitude: -74.0060
