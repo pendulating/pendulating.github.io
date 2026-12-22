@@ -4,8 +4,8 @@ export const PROFILE = {
   name: "Matt Franchi",
   title: "PhD Candidate @ Cornell",
   profilePic: "/assets/profile_photo.webp", // Add your profile pic to public/assets
-  bio: "Urban data scientist exploring inequality through the lens of computation and photography",
-  location: "Ithaca, NY",
+  bio: "",
+  location: "",
   links: {
     github: "https://github.com/mattwfranchi",
     // add other links you want to display
@@ -21,9 +21,9 @@ export const SITE: Site = {
   website: "https://mfranchi.net", // replace this with your deployed domain
   author: "Matt Franchi",
   profile: "https://mfranchi.net",
-  desc: "Matt Franchi is a computer science PhD candidate at Cornell University, interested in computational social science and urban sensing. Extra-academically, he writes peaceful piano compositions, models, and plays with generative AI models.",
+  desc: "Matt Franchi is a Computer Science PhD candidate at Cornell Tech, and research scientist at Urban Design 4 Health. His work incorporates contextual integrity, mechanistic interpretability, computational social science, and computer vision to study changing norms in urban public spaces.",
   title: "mfranchi academic",
-  ogImage: "astropaper-og.jpg",
+  ogImage: "favicon.png",
   lightAndDarkMode: true,
   postPerIndex: 4,
   postPerPage: 3,
