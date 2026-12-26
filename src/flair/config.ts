@@ -16,7 +16,8 @@ export interface FlairConfig {
   homeTitle: string;
   /** Wordmark shown in the header for this flair. */
   logoText: string;
-  /** Set the header wordmark and nav labels in the grid alphabet (`GridWordmark`). */
+  /** Set the header wordmark and nav labels in the grid alphabet (`GridWordmark`).
+   *  Retired: no flair sets this now, so headers render in Parabolica. */
   gridWordmark?: boolean;
   blogCollection: BlogCollectionName;
   projectsCollection: ProjectCollectionName;
@@ -33,7 +34,6 @@ export const FLAIRS: Record<FlairId, FlairConfig> = {
     label: "Academic",
     homeTitle: "Academic",
     logoText: "Matt Franchi",
-    gridWordmark: true,
     blogCollection: "blog",
     projectsCollection: "projects",
     albumsCollection: "albums",
@@ -46,7 +46,6 @@ export const FLAIRS: Record<FlairId, FlairConfig> = {
     label: "Me",
     homeTitle: "Me",
     logoText: "Matt Franchi",
-    gridWordmark: true,
     blogCollection: "meBlog",
     projectsCollection: "meProjects",
     albumsCollection: "meAlbums",

@@ -453,6 +453,18 @@ html:not(.brain-layout) {
     border-bottom-color: currentColor;
   }
   
+  /* Plain-text nav labels match the name wordmark: same face, size and
+     leading (see .logo), in both header states. */
+  nav#nav-menu .nav-label {
+    @apply text-xl font-bold sm:text-2xl;
+    font-family: var(--font-para-display);
+    letter-spacing: 0.01em;
+  }
+
+  header#main-header.shrunk nav#nav-menu .nav-label {
+    @apply text-lg sm:text-xl;
+  }
+
   nav#nav-menu button {
     @apply p-1;
   }

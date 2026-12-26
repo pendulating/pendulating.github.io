@@ -97,7 +97,7 @@ const isMeContext =
         <ul id="menu-items">
           <li>
             <a href={`/assets/cv.pdf`} class={activeNav == 'cv' ? 'active' : ''}>
-              {useGridAlphabet ? <GridWordmark text="CV" class="nav-wordmark" weight={0.8} /> : "CV"}
+              {useGridAlphabet ? <GridWordmark text="CV" class="nav-wordmark" weight={0.8} /> : <span class="nav-label">CV</span>}
             </a>
           </li>
           {
