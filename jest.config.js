@@ -1,21 +1,23 @@
 module.exports = {
-  preset: 'ts-jest/presets/js-with-ts-esm',
   testEnvironment: 'node',
   moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json', 'node'],
+  // No ts-jest preset: its own transform pattern also matches .ts files and
+  // wins over the one below, which drops these options.
   transform: {
     '^.+\\.(ts|tsx)$': ['ts-jest', {
-      useESM: true,
+      // Compile each file on its own; `astro check` does the type checking.
+      isolatedModules: true,
       tsconfig: {
-        // Override tsconfig options for tests
-        verbatimModuleSyntax: false,
+        module: 'commonjs',
+        target: 'es2022',
+        jsx: 'react-jsx',
+        esModuleInterop: true,
       }
     }]
   },
   moduleNameMapper: {
-    'astro:content': '<rootDir>/src/utils/__mocks__/astroContent.js',
-    '\\.js$': '<rootDir>/node_modules/babel-jest'
+    'astro:content': '<rootDir>/src/utils/__mocks__/astroContent.js'
   },
   testPathIgnorePatterns: ['/node_modules/'],
-  extensionsToTreatAsEsm: ['.ts'],
   setupFilesAfterEnv: ['<rootDir>/jest.setup.js']
 }
